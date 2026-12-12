@@ -1,42 +1,29 @@
 import { formatAge, hoursSince } from "./format.js";
+import {
+  HIGH_PRIORITY_AGE_HOURS,
+  MEDIUM_PRIORITY_AGE_HOURS,
+  PRIORITIES,
+  PRIORITY_RANK,
+  STATUS_LABELS,
+  STATUS_RANK,
+} from "./policy.js";
 import { isOverdueFor } from "./week.js";
 
-const statusRank = {
-  open: 1,
-  "in-progress": 2,
-  blocked: 3,
-  review: 4,
-  done: 5,
-};
-
 function statusLabel(st) {
-  if (st === "in-progress") {
-    return "In progress";
-  }
-  if (st === "blocked") {
-    return "Blocked";
-  }
-  if (st === "review") {
-    return "Review";
-  }
-  if (st === "done") {
-    return "Done";
-  }
-  return "Open";
+  return STATUS_LABELS[st] ?? "Open";
 }
 
 function assignPriority(item, age) {
-  let x = "LOW";
-  if (item.impact === "high" || age >= 72) {
-    x = "HIGH";
-  } else if (item.impact === "medium" || age >= 24) {
-    x = "MEDIUM";
+  let x = PRIORITIES.LOW;
+  if (item.impact === "high" || age >= HIGH_PRIORITY_AGE_HOURS) {
+    x = PRIORITIES.HIGH;
+  } else if (item.impact === "medium" || age >= MEDIUM_PRIORITY_AGE_HOURS) {
+    x = PRIORITIES.MEDIUM;
   }
 
-  const rankByPriority = { HIGH: 3, MEDIUM: 2, LOW: 1 };
   return {
     priority: x,
-    priorityRank: rankByPriority[x],
+    priorityRank: PRIORITY_RANK[x],
   };
 }
 
@@ -93,7 +80,7 @@ function sortEntries(d) {
     if (left.age !== right.age) {
       return right.age - left.age;
     }
-    return statusRank[left.status] - statusRank[right.status];
+    return STATUS_RANK[left.status] - STATUS_RANK[right.status];
   });
 }
 
